@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOLARIS FIVE — Floodlight Arena Football</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="pitch-canvas" width="1280" height="720" aria-label="Solaris Five soccer match"></canvas>
+
+    <!-- Broadcast TV Scoreboard -->
+    <header id="scoreboard" class="hud-panel" aria-live="polite">
+      <div class="team-pill team-home">
+        <span class="club-crest crest-home" aria-hidden="true"></span>
+        <span class="club-code" id="home-code">SOL</span>
+        <span class="club-score" id="home-score">0</span>
+      </div>
+      <div class="clock-box">
+        <span class="match-half" id="match-half">1ST</span>
+        <span class="match-clock" id="match-clock">00:00</span>
+      </div>
+      <div class="team-pill team-away">
+        <span class="club-score" id="away-score">0</span>
+        <span class="club-code" id="away-code">COB</span>
+        <span class="club-crest crest-away" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <!-- Live Commentary Banner -->
+    <div id="commentary-banner" class="commentary hidden" role="status">
+      <span class="commentary-tag" id="commentary-tag">LIVE</span>
+      <span class="commentary-text" id="commentary-text">Kickoff under the Solaris floodlights!</span>
+    </div>
+
+    <!-- Bottom Broadcast HUD: Single-row sleek strip strictly below stadium stands -->
+    <footer id="bottom-hud">
+      <div id="player-card" class="hud-panel">
+        <div class="player-row">
+          <span class="player-num" id="active-player-num">9</span>
+          <div class="player-meta">
+            <span class="player-name" id="active-player-name">V. KOVA</span>
+            <span class="player-role" id="active-player-role">STRIKER</span>
+          </div>
+          <span class="mode-badge" id="mode-badge">PLAY</span>
+        </div>
+        <div class="meters-inline">
+          <div class="meter-group">
+            <div class="meter-label"><span>STAMINA</span><span id="stamina-pct">100%</span></div>
+            <div class="meter-track"><div class="meter-fill stamina-fill" id="stamina-fill"></div></div>
+          </div>
+          <div class="meter-group">
+            <div class="meter-label"><span>POWER</span><span id="power-pct">0%</span></div>
+            <div class="meter-track"><div class="meter-fill power-fill" id="power-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="controls-panel" class="hud-panel">
+        <div class="controls-strip">
+          <span class="control-chip"><kbd>WASD</kbd> Move</span>
+          <span class="control-chip"><kbd>Shift</kbd> Sprint</span>
+          <span class="control-chip"><kbd>X</kbd>/<kbd>Click</kbd> Pass</span>
+          <span class="control-chip"><kbd>C</kbd>/<kbd>R-Click</kbd> Through</span>
+          <span class="control-chip"><kbd>Space</kbd>/<kbd>Hold</kbd> Shoot</span>
+          <span class="control-chip"><kbd>E</kbd> Switch/Press</span>
+        </div>
+        <div class="control-actions">
+          <button id="btn-mute" type="button" class="mini-btn" title="Toggle Sound (M)">SFX ON</button>
+          <button id="btn-demo" type="button" class="mini-btn" title="Toggle AI Demo (T)">DEMO</button>
+          <button id="btn-pause" type="button" class="mini-btn" title="Pause (P)">PAUSE</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Goal Celebration Banner -->
+    <section id="goal-overlay" class="overlay-banner hidden" aria-live="assertive">
+      <div class="goal-card">
+        <div class="goal-kicker" id="goal-kicker">SOLARIS FC SCORES!</div>
+        <h2 class="goal-title">GOAL!</h2>
+        <div class="goal-scorer" id="goal-scorer">#9 V. KOVA &bull; 34'</div>
+      </div>
+    </section>
+
+    <!-- Title / Kickoff Overlay -->
+    <section id="title-overlay" class="modal-overlay">
+      <div class="modal-card title-card">
+        <div class="brand-badge">FLOODLIGHT ARENA 5v5</div>
+        <h1 class="game-title">SOLARIS FIVE</h1>
+        <p class="game-subtitle">Shape the build-up, thread through-balls into space, and bend rising strikes into the top corner.</p>
+        <div class="matchup-strip">
+          <div class="matchup-club">
+            <span class="club-crest crest-home large"></span>
+            <div>
+              <div class="matchup-name">SOLARIS FC</div>
+              <div class="matchup-tag">Amber &amp; Navy &bull; You</div>
+            </div>
+          </div>
+          <span class="matchup-vs">VS</span>
+          <div class="matchup-club">
+            <span class="club-crest crest-away large"></span>
+            <div>
+              <div class="matchup-name">COBALT ATHLETIC</div>
+              <div class="matchup-tag">Cobalt &amp; Coral &bull; AI</div>
+            </div>
+          </div>
+        </div>
+        <div class="title-controls-grid">
+          <div><strong>Move &amp; Sprint:</strong> WASD / Arrows + Shift</div>
+          <div><strong>Pass / Through:</strong> X / C (or Click / Right-Click)</div>
+          <div><strong>Rising Shot:</strong> Hold Space (or Hold Click)</div>
+          <div><strong>Press / Switch:</strong> E to switch or call press</div>
+        </div>
+        <div class="modal-buttons">
+          <button id="btn-kickoff" type="button" class="primary-btn">KICK OFF MATCH</button>
+          <button id="btn-watch-demo" type="button" class="secondary-btn">WATCH AI DEMO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Time Match End Overlay -->
+    <section id="fulltime-overlay" class="modal-overlay hidden">
+      <div class="modal-card fulltime-card">
+        <div class="brand-badge" id="ft-badge">FULL TIME &bull; 90:00</div>
+        <h2 class="ft-headline" id="ft-headline">SOLARIS FC VICTORY</h2>
+        <div class="ft-scoreline">
+          <div class="ft-club">
+            <span class="club-crest crest-home large"></span>
+            <span class="ft-club-name">SOLARIS FC</span>
+          </div>
+          <div class="ft-score-digits">
+            <span id="ft-home-score">0</span>
+            <span class="ft-dash">&ndash;</span>
+            <span id="ft-away-score">0</span>
+          </div>
+          <div class="ft-club">
+            <span class="ft-club-name">COBALT ATHLETIC</span>
+            <span class="club-crest crest-away large"></span>
+          </div>
+        </div>
+        <div class="stats-table" id="ft-stats-table">
+          <div class="stat-row"><span id="stat-home-poss">50%</span><span class="stat-label">POSSESSION</span><span id="stat-away-poss">50%</span></div>
+          <div class="stat-row"><span id="stat-home-shots">0</span><span class="stat-label">SHOTS (ON TARGET)</span><span id="stat-away-shots">0</span></div>
+          <div class="stat-row"><span id="stat-home-passes">0</span><span class="stat-label">PASSES COMPLETED</span><span id="stat-away-passes">0</span></div>
+          <div class="stat-row"><span id="stat-home-tackles">0</span><span class="stat-label">TACKLES WON</span><span id="stat-away-tackles">0</span></div>
+        </div>
+        <div class="modal-buttons">
+          <button id="btn-rematch" type="button" class="primary-btn">REMATCH</button>
+          <button id="btn-title" type="button" class="secondary-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
