@@ -229,7 +229,69 @@ function resolvePostCollision(ball, postX, postY, callbacks) {
   return false;
 }
 
-function updateGoalAndBoundaryPhysics(ball, nets, callbacks) {
+function trapBallInNet(ball, side, nets, dt = 1 / 60) {
+  const r = PHYSICS.ballRadius;
+  const minX = side === 'left' ? PITCH.left - GOAL.depth + r : PITCH.right + r;
+  const maxX = side === 'left' ? PITCH.left - r : PITCH.right + GOAL.depth - r;
+  const minY = GOAL.top + r;
+  const maxY = GOAL.bottom - r;
+  const maxZ = GOAL.crossbarHeight - r;
+  const net = nets[side];
+
+  if (ball.x <= minX) {
+    ball.x = minX;
+    if (ball.vx < 0) {
+      const impact = Math.min(1.5, 0.7 + Math.abs(ball.vx) * 0.003);
+      ball.vx = side === 'left' ? Math.abs(ball.vx) * PHYSICS.netDamping * 0.5 : Math.abs(ball.vx) * 0.15;
+      ball.vy *= 0.55;
+      if (side === 'left') triggerNetRipple(net, ball.y, ball.z, impact);
+    }
+  } else if (ball.x >= maxX) {
+    ball.x = maxX;
+    if (ball.vx > 0) {
+      const impact = Math.min(1.5, 0.7 + Math.abs(ball.vx) * 0.003);
+      ball.vx = side === 'right' ? -Math.abs(ball.vx) * PHYSICS.netDamping * 0.5 : -Math.abs(ball.vx) * 0.15;
+      ball.vy *= 0.55;
+      if (side === 'right') triggerNetRipple(net, ball.y, ball.z, impact);
+    }
+  }
+
+  if (ball.y <= minY) {
+    ball.y = minY;
+    if (ball.vy < 0) {
+      ball.vy = Math.abs(ball.vy) * 0.2;
+      ball.vx *= 0.65;
+      triggerNetRipple(net, ball.y, ball.z, 0.85);
+    }
+  } else if (ball.y >= maxY) {
+    ball.y = maxY;
+    if (ball.vy > 0) {
+      ball.vy = -Math.abs(ball.vy) * 0.2;
+      ball.vx *= 0.65;
+      triggerNetRipple(net, ball.y, ball.z, 0.85);
+    }
+  }
+
+  if (ball.z >= maxZ) {
+    ball.z = maxZ;
+    if (ball.vz > 0) {
+      ball.vz = -ball.vz * 0.2;
+      ball.vx *= 0.7;
+      ball.vy *= 0.7;
+      triggerNetRipple(net, ball.y, ball.z, 0.85);
+    }
+  } else if (ball.z < 0) {
+    ball.z = 0;
+  }
+
+  // Strong net damping so the ball settles cleanly inside the net pocket
+  const netDrag = Math.pow(0.08, dt);
+  ball.vx *= netDrag;
+  ball.vy *= netDrag;
+  ball.spinZ *= netDrag;
+}
+
+function updateGoalAndBoundaryPhysics(ball, nets, callbacks, dt) {
   const inGoalMouthY = ball.y > GOAL.top + PHYSICS.ballRadius * 0.5 && ball.y < GOAL.bottom - PHYSICS.ballRadius * 0.5;
   const underCrossbar = ball.z <= GOAL.crossbarHeight - PHYSICS.ballRadius * 0.35;
 
@@ -251,15 +313,11 @@ function updateGoalAndBoundaryPhysics(ball, nets, callbacks) {
     }
   }
 
-  // Left goal scoring (Away team defends left? No: Home defends left, Away scores in left)
+  // Left goal scoring (Away scores in left goal)
   if (ball.x < PITCH.left - PHYSICS.ballRadius * 0.55) {
     if (inGoalMouthY && underCrossbar) {
-      if (ball.x < PITCH.left - GOAL.depth + PHYSICS.ballRadius) {
-        ball.x = PITCH.left - GOAL.depth + PHYSICS.ballRadius;
-        ball.vx = Math.abs(ball.vx) * PHYSICS.netDamping;
-        ball.vy *= 0.65;
-        triggerNetRipple(nets.left, ball.y, ball.z, 1.35);
-      }
+      trapBallInNet(ball, 'left', nets, dt);
+      triggerNetRipple(nets.left, ball.y, ball.z, 1.35);
       if (callbacks?.onGoal) callbacks.onGoal('away', ball.lastTouchPlayer);
       return;
     }
@@ -272,12 +330,8 @@ function updateGoalAndBoundaryPhysics(ball, nets, callbacks) {
   // Right goal scoring (Home team scores in right goal)
   if (ball.x > PITCH.right + PHYSICS.ballRadius * 0.55) {
     if (inGoalMouthY && underCrossbar) {
-      if (ball.x > PITCH.right + GOAL.depth - PHYSICS.ballRadius) {
-        ball.x = PITCH.right + GOAL.depth - PHYSICS.ballRadius;
-        ball.vx = -Math.abs(ball.vx) * PHYSICS.netDamping;
-        ball.vy *= 0.65;
-        triggerNetRipple(nets.right, ball.y, ball.z, 1.35);
-      }
+      trapBallInNet(ball, 'right', nets, dt);
+      triggerNetRipple(nets.right, ball.y, ball.z, 1.35);
       if (callbacks?.onGoal) callbacks.onGoal('home', ball.lastTouchPlayer);
       return;
     }
@@ -397,18 +451,11 @@ export function updateBallPhysics(ball, players, nets, dt, callbacks, allowGoalC
   }
 
   if (allowGoalCheck) {
-    updateGoalAndBoundaryPhysics(ball, nets, callbacks);
+    updateGoalAndBoundaryPhysics(ball, nets, callbacks, dt);
   } else {
-    // During celebration keep ball inside net pocket
-    if (ball.x < PITCH.left - GOAL.depth + PHYSICS.ballRadius) {
-      ball.x = PITCH.left - GOAL.depth + PHYSICS.ballRadius;
-      ball.vx *= -0.25;
-      ball.vy *= 0.6;
-    } else if (ball.x > PITCH.right + GOAL.depth - PHYSICS.ballRadius) {
-      ball.x = PITCH.right + GOAL.depth - PHYSICS.ballRadius;
-      ball.vx *= -0.25;
-      ball.vy *= 0.6;
-    }
+    // During goal celebration keep ball physically trapped & settling inside the net box
+    const side = ball.x < PITCH.centerX ? 'left' : 'right';
+    trapBallInNet(ball, side, nets, dt);
   }
 
   // Player ball reception / goalkeeper save

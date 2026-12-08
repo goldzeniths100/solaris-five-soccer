@@ -158,17 +158,18 @@ body {
 /* Commentary Ticker */
 .commentary {
   position: absolute;
-  top: 50px;
+  top: 44px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 3px 12px;
+  gap: 6px;
+  padding: 2px 10px;
   border-radius: 999px;
   background: rgba(9, 17, 29, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.15;
   font-weight: 600;
   color: #e2e8f0;
   z-index: 18;
