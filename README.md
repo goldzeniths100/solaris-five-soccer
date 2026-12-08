@@ -1,5 +1,11 @@
 # SOLARIS FIVE — Floodlight Arena Football
 
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/goldzeniths100/solaris-five-soccer/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/goldzeniths100/solaris-five-soccer/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+
+Submitted to the [make.fun Best Soccer Game bounty](https://make.fun/bounty/best-soccer-game-20261207-1600).
+
 A fast-paced 5v5 floodlight arena soccer game built with HTML5 Canvas, modular ES2022 JavaScript, and procedural Web Audio API sound design. Zero external network requests or third-party runtime dependencies.
 
 ## Features
