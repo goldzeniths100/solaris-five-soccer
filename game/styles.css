@@ -60,7 +60,7 @@ body {
 /* Broadcast Scoreboard */
 #scoreboard {
   position: absolute;
-  top: 6px;
+  top: 4px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -158,7 +158,7 @@ body {
 /* Commentary Ticker */
 .commentary {
   position: absolute;
-  top: 44px;
+  top: 45px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -172,7 +172,7 @@ body {
   line-height: 1.15;
   font-weight: 600;
   color: #e2e8f0;
-  z-index: 18;
+  z-index: 22;
   transition: opacity 0.25s ease, transform 0.25s ease;
   white-space: nowrap;
 }
